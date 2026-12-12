@@ -2776,7 +2776,7 @@ export function ApplicationWizard({
                   variant="primary"
                   className="w-full"
                   onClick={() => {
-                    const url = `${window.location.origin}/careers?resume=${encodeURIComponent(
+                    const url = `${window.location.origin}/careers/apply?resume=${encodeURIComponent(
                       savedDraftInfo.resumeToken
                     )}`;
                     navigator.clipboard?.writeText(url);

@@ -1,6 +1,7 @@
 import type { RecruitmentPosition } from "@/types/recruitment";
 
 export interface RoleCatalogItem {
+  slug: string;
   title: RecruitmentPosition;
   department: "AI & Data" | "Engineering" | "Security & Infra" | "Design & Product" | "Growth & Research";
   badge: string;
@@ -8,10 +9,13 @@ export interface RoleCatalogItem {
   highlights: string[];
   locations: string;
   types: string[];
+  responsibilities: string[];
+  qualifications: string[];
 }
 
 export const ROLE_CATALOG: RoleCatalogItem[] = [
   {
+    slug: "ai-engineer",
     title: "AI Engineer",
     department: "AI & Data",
     badge: "GenAI & Agents",
@@ -19,8 +23,19 @@ export const ROLE_CATALOG: RoleCatalogItem[] = [
     highlights: ["LLM Orchestration", "RAG & Vector DBs", "Evaluation & Guardrails"],
     locations: "Remote / Hybrid",
     types: ["Full-time", "Internship", "Contract"],
+    responsibilities: [
+      "Design and ship multi-step AI agent workflows, tool-calling pipelines, and structured output systems.",
+      "Build retrieval-augmented generation (RAG) indexing, hybrid search, and reranking pipelines.",
+      "Establish automated evaluation benchmarks, latency optimization, and safety guardrails.",
+    ],
+    qualifications: [
+      "Strong proficiency in Python and/or TypeScript with modern LLM APIs (Gemini, OpenAI, Claude).",
+      "Hands-on experience with vector databases, prompt engineering, and production API design.",
+      "Track record of shipping applied AI projects with measurable quality improvements.",
+    ],
   },
   {
+    slug: "machine-learning-engineer",
     title: "Machine Learning Engineer",
     department: "AI & Data",
     badge: "Models & MLOps",
@@ -28,8 +43,19 @@ export const ROLE_CATALOG: RoleCatalogItem[] = [
     highlights: ["PyTorch / TensorFlow", "Fine-tuning & Quantization", "Model Serving"],
     locations: "Remote / Hybrid",
     types: ["Full-time", "Internship"],
+    responsibilities: [
+      "Train, fine-tune, and evaluate supervised and generative models using PyTorch or TensorFlow.",
+      "Optimize model inference latency and memory footprint via quantization and batching.",
+      "Build reproducible training pipelines, feature stores, and model monitoring dashboards.",
+    ],
+    qualifications: [
+      "Solid foundation in machine learning algorithms, linear algebra, and deep learning architectures.",
+      "Experience with Python ML ecosystem (PyTorch, Scikit-learn, Hugging Face).",
+      "Familiarity with experiment tracking, Docker, and cloud GPU workflows.",
+    ],
   },
   {
+    slug: "data-scientist",
     title: "Data Scientist",
     department: "AI & Data",
     badge: "Analytics & ML",
@@ -37,8 +63,19 @@ export const ROLE_CATALOG: RoleCatalogItem[] = [
     highlights: ["Statistical Modeling", "Python / SQL", "Experimentation"],
     locations: "Remote / Hybrid",
     types: ["Full-time", "Internship"],
+    responsibilities: [
+      "Analyze large-scale product and operational datasets to uncover actionable patterns.",
+      "Design A/B tests, forecasting models, and anomaly detection pipelines.",
+      "Communicate findings clearly to product and engineering stakeholders via interactive reports.",
+    ],
+    qualifications: [
+      "Proficiency in Python (Pandas, NumPy, SciPy) and advanced SQL querying.",
+      "Strong grasp of probability, hypothesis testing, and predictive modeling.",
+      "Experience building clear data visualizations and decision-ready metrics.",
+    ],
   },
   {
+    slug: "software-engineer",
     title: "Software Engineer",
     department: "Engineering",
     badge: "Core Systems",
@@ -46,8 +83,19 @@ export const ROLE_CATALOG: RoleCatalogItem[] = [
     highlights: ["Algorithms & Systems", "Clean Architecture", "API Engineering"],
     locations: "Remote / Hybrid / On-site",
     types: ["Full-time", "Internship"],
+    responsibilities: [
+      "Architect and implement clean, maintainable backend and full-stack software modules.",
+      "Write thorough automated tests, participate in code reviews, and uphold high reliability.",
+      "Collaborate across product and AI teams to turn specs into production-ready features.",
+    ],
+    qualifications: [
+      "Strong data structures, algorithms, and software design fundamentals.",
+      "Proficiency in one or more of TypeScript, Python, Go, Java, or C++.",
+      "Passion for clean code, debugging complex systems, and continuous learning.",
+    ],
   },
   {
+    slug: "frontend-developer",
     title: "Frontend Developer",
     department: "Engineering",
     badge: "Web & UI",
@@ -55,8 +103,19 @@ export const ROLE_CATALOG: RoleCatalogItem[] = [
     highlights: ["React / Next.js", "TypeScript & Tailwind", "Core Web Vitals"],
     locations: "Remote / Hybrid",
     types: ["Full-time", "Part-time", "Freelance"],
+    responsibilities: [
+      "Build responsive, accessible (WCAG 2.2 AA) user interfaces in React, Next.js, and Tailwind CSS.",
+      "Optimize Core Web Vitals, bundle sizes, and smooth micro-interactions.",
+      "Partner closely with designers and backend engineers on API contracts and state management.",
+    ],
+    qualifications: [
+      "Strong command of React, TypeScript, modern CSS/Tailwind, and browser APIs.",
+      "Eye for typography, spacing, dark/light theming, and mobile responsiveness.",
+      "Experience with Framer Motion, accessibility testing, and performance profiling.",
+    ],
   },
   {
+    slug: "backend-developer",
     title: "Backend Developer",
     department: "Engineering",
     badge: "APIs & Data",
@@ -64,8 +123,19 @@ export const ROLE_CATALOG: RoleCatalogItem[] = [
     highlights: ["Node.js / Python / Go", "PostgreSQL & MongoDB", "Security & Scale"],
     locations: "Remote / Hybrid",
     types: ["Full-time", "Contract"],
+    responsibilities: [
+      "Design and scale RESTful/GraphQL APIs, background job queues, and webhook integrations.",
+      "Model relational and document databases with proper indexing and migrations.",
+      "Implement robust authentication, rate limiting, input validation, and observability.",
+    ],
+    qualifications: [
+      "Hands-on experience with Node.js, Python (FastAPI/Django), or Go.",
+      "Strong knowledge of PostgreSQL, MongoDB, Redis, and API security best practices.",
+      "Understanding of caching, idempotency, and horizontal scaling.",
+    ],
   },
   {
+    slug: "full-stack-developer",
     title: "Full Stack Developer",
     department: "Engineering",
     badge: "End-to-End",
@@ -73,8 +143,19 @@ export const ROLE_CATALOG: RoleCatalogItem[] = [
     highlights: ["Next.js / TypeScript", "REST & GraphQL", "Cloud Deployment"],
     locations: "Remote / Hybrid",
     types: ["Full-time", "Internship", "Freelance"],
+    responsibilities: [
+      "Deliver complete end-to-end features across frontend UI, API routes, and database layers.",
+      "Build secure authentication, file handling, and transactional integrations.",
+      "Monitor production health and iterate rapidly based on real user feedback.",
+    ],
+    qualifications: [
+      "Proficiency with Next.js, React, TypeScript, and Node.js or Python backends.",
+      "Experience working with MongoDB or PostgreSQL and cloud deployments (Vercel/AWS).",
+      "Strong ownership mindset from architectural design to production verification.",
+    ],
   },
   {
+    slug: "android-developer",
     title: "Android Developer",
     department: "Engineering",
     badge: "Mobile",
@@ -82,8 +163,19 @@ export const ROLE_CATALOG: RoleCatalogItem[] = [
     highlights: ["Kotlin & Compose", "Mobile Performance", "On-device AI"],
     locations: "Remote / Hybrid",
     types: ["Full-time", "Internship"],
+    responsibilities: [
+      "Develop modern Android applications using Kotlin, Jetpack Compose, and Material 3.",
+      "Implement offline persistence, background sync, and smooth animations.",
+      "Profile battery, memory, and rendering performance across diverse devices.",
+    ],
+    qualifications: [
+      "Solid experience with Kotlin, Android SDK, Jetpack Compose, and MVVM/Clean Architecture.",
+      "Familiarity with REST APIs, Room/DataStore, and Play Store release workflows.",
+      "Interest in on-device ML/AI capabilities is a plus.",
+    ],
   },
   {
+    slug: "devops-engineer",
     title: "DevOps Engineer",
     department: "Security & Infra",
     badge: "Cloud & CI/CD",
@@ -91,8 +183,19 @@ export const ROLE_CATALOG: RoleCatalogItem[] = [
     highlights: ["Docker & Kubernetes", "Terraform & CI/CD", "Monitoring & SRE"],
     locations: "Remote / Hybrid",
     types: ["Full-time", "Contract"],
+    responsibilities: [
+      "Build and maintain CI/CD pipelines, automated quality gates, and infrastructure-as-code.",
+      "Manage containerized workloads, edge routing, secrets management, and backups.",
+      "Improve system observability with structured logging, metrics, and alerting.",
+    ],
+    qualifications: [
+      "Experience with Docker, GitHub Actions, cloud platforms (AWS/GCP/Vercel), and Linux.",
+      "Familiarity with Terraform, Kubernetes, and TLS/DNS/CDN configuration.",
+      "Security-first mindset for least-privilege IAM and automated rollbacks.",
+    ],
   },
   {
+    slug: "cybersecurity-engineer",
     title: "Cybersecurity Engineer",
     department: "Security & Infra",
     badge: "AppSec & InfraSec",
@@ -100,8 +203,19 @@ export const ROLE_CATALOG: RoleCatalogItem[] = [
     highlights: ["OWASP & Threat Modeling", "IAM & Zero Trust", "Vulnerability Triage"],
     locations: "Remote / Hybrid",
     types: ["Full-time", "Contract"],
+    responsibilities: [
+      "Conduct application security reviews, threat modeling, and penetration testing.",
+      "Automate SAST/DAST/dependency scanning in CI/CD pipelines.",
+      "Harden authentication, RBAC, file upload pipelines, and data retention controls.",
+    ],
+    qualifications: [
+      "Deep understanding of OWASP Top 10, web security, cryptography, and IAM.",
+      "Hands-on experience with security tooling (Burp Suite, Semgrep, CodeQL).",
+      "Ability to partner constructively with developers on invariant-level fixes.",
+    ],
   },
   {
+    slug: "ui-ux-designer",
     title: "UI/UX Designer",
     department: "Design & Product",
     badge: "Design Systems",
@@ -109,8 +223,19 @@ export const ROLE_CATALOG: RoleCatalogItem[] = [
     highlights: ["Figma & Prototyping", "Design Systems", "WCAG Accessibility"],
     locations: "Remote / Hybrid",
     types: ["Full-time", "Part-time", "Freelance"],
+    responsibilities: [
+      "Create user flows, wireframes, high-fidelity mockups, and interactive prototypes in Figma.",
+      "Maintain reusable design tokens and component specs across light and dark themes.",
+      "Validate usability and accessibility through user feedback and design critiques.",
+    ],
+    qualifications: [
+      "Portfolio demonstrating strong visual craft, information hierarchy, and interaction design.",
+      "Proficiency in Figma and understanding of responsive web & mobile constraints.",
+      "Commitment to inclusive, accessible design.",
+    ],
   },
   {
+    slug: "product-manager",
     title: "Product Manager",
     department: "Design & Product",
     badge: "Strategy",
@@ -118,8 +243,19 @@ export const ROLE_CATALOG: RoleCatalogItem[] = [
     highlights: ["Product Discovery", "Metrics & PRDs", "Cross-functional Execution"],
     locations: "Remote / Hybrid",
     types: ["Full-time"],
+    responsibilities: [
+      "Own product strategy, roadmap prioritization, and clear technical/product specs.",
+      "Conduct user interviews, analyze funnel metrics, and define success criteria.",
+      "Coordinate engineering, AI, design, and growth teams to ship on schedule.",
+    ],
+    qualifications: [
+      "Strong product intuition, analytical rigor, and clear written communication.",
+      "Experience shipping software or AI products from discovery to launch.",
+      "Comfort collaborating deeply with technical teams.",
+    ],
   },
   {
+    slug: "digital-marketing-executive",
     title: "Digital Marketing Executive",
     department: "Growth & Research",
     badge: "Growth & SEO",
@@ -127,8 +263,19 @@ export const ROLE_CATALOG: RoleCatalogItem[] = [
     highlights: ["Technical SEO", "Content & Campaigns", "Conversion Analytics"],
     locations: "Remote / Hybrid",
     types: ["Full-time", "Part-time", "Internship"],
+    responsibilities: [
+      "Execute technical SEO, keyword research, and high-converting content campaigns.",
+      "Manage social, email, and performance marketing channels with clear ROI tracking.",
+      "Analyze acquisition funnels and run landing-page conversion experiments.",
+    ],
+    qualifications: [
+      "Hands-on experience with SEO tools, Google Analytics/Search Console, and content marketing.",
+      "Strong copywriting skills and data-driven campaign optimization.",
+      "Familiarity with tech/AI audiences is a plus.",
+    ],
   },
   {
+    slug: "business-development-executive",
     title: "Business Development Executive",
     department: "Growth & Research",
     badge: "Partnerships",
@@ -136,8 +283,19 @@ export const ROLE_CATALOG: RoleCatalogItem[] = [
     highlights: ["Client Partnerships", "Solution Consulting", "Pipeline Growth"],
     locations: "Hybrid / On-site",
     types: ["Full-time", "Internship"],
+    responsibilities: [
+      "Identify and qualify new business opportunities, strategic partners, and enterprise clients.",
+      "Lead discovery calls, craft tailored proposals, and manage CRM pipelines.",
+      "Collaborate with engineering and leadership to scope client solutions.",
+    ],
+    qualifications: [
+      "Excellent communication, negotiation, and relationship-building skills.",
+      "Ability to understand technical products and articulate business value.",
+      "Self-motivated, structured, and goal-oriented.",
+    ],
   },
   {
+    slug: "research-intern",
     title: "Research Intern",
     department: "Growth & Research",
     badge: "R&D Fellowship",
@@ -145,8 +303,19 @@ export const ROLE_CATALOG: RoleCatalogItem[] = [
     highlights: ["Applied AI R&D", "Benchmarking", "Rapid Prototyping"],
     locations: "Remote / Hybrid",
     types: ["Internship", "Part-time"],
+    responsibilities: [
+      "Review recent AI/ML literature and reproduce state-of-the-art baselines.",
+      "Build rapid experimental prototypes, evaluation datasets, and benchmark scripts.",
+      "Document findings in clear technical notes and internal demos.",
+    ],
+    qualifications: [
+      "Pursuing or recently completed a degree in CS, AI, Data Science, or related field.",
+      "Strong Python coding skills and curiosity for deep technical exploration.",
+      "Prior projects, papers, or open-source contributions are a plus.",
+    ],
   },
   {
+    slug: "other",
     title: "Other",
     department: "Growth & Research",
     badge: "Open Application",
@@ -154,8 +323,24 @@ export const ROLE_CATALOG: RoleCatalogItem[] = [
     highlights: ["Custom Role", "High Ownership", "Direct Impact"],
     locations: "Remote / Hybrid / On-site",
     types: ["Full-time", "Part-time", "Internship", "Contract", "Freelance"],
+    responsibilities: [
+      "Propose how your background can create outsized impact across engineering, AI, design, or operations.",
+      "Collaborate directly with core builders on high-priority initiatives.",
+    ],
+    qualifications: [
+      "Demonstrated excellence and strong portfolio/projects in your domain.",
+      "High agency, adaptability, and clear communication.",
+    ],
   },
 ];
+
+export function getRoleBySlug(slug: string): RoleCatalogItem | undefined {
+  return ROLE_CATALOG.find((r) => r.slug === slug);
+}
+
+export function getRoleByTitle(title: string): RoleCatalogItem | undefined {
+  return ROLE_CATALOG.find((r) => r.title.toLowerCase() === title.toLowerCase());
+}
 
 export const SKILL_SUGGESTIONS = {
   primarySkills: [

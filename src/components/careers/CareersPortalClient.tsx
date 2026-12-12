@@ -1,25 +1,22 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
   Briefcase,
-  CheckCircle2,
   Clock,
   Globe2,
   Layers,
-  Lock,
   Search,
   ShieldCheck,
   Sparkles,
   Zap,
 } from "lucide-react";
 import { GlassCard } from "@/components/ui/GlassCard";
-import { Button3D } from "@/components/ui/Button3D";
-import { ApplicationWizard } from "@/components/careers/ApplicationWizard";
-import { ROLE_CATALOG, STATUS_META } from "@/lib/recruitment/constants";
-import type { RecruitmentPosition } from "@/types/recruitment";
+import { ROLE_CATALOG } from "@/lib/recruitment/constants";
 
 const DEPARTMENTS = [
   "All",
@@ -31,58 +28,21 @@ const DEPARTMENTS = [
 ] as const;
 
 export function CareersPortalClient() {
-  const [selectedRole, setSelectedRole] = useState<RecruitmentPosition>("AI Engineer");
+  const router = useRouter();
   const [departmentFilter, setDepartmentFilter] = useState<string>("All");
   const [roleSearch, setRoleSearch] = useState("");
-  const [resumeToken, setResumeToken] = useState<string | undefined>(undefined);
 
-  // Tracking widget state
-  const [trackId, setTrackId] = useState("");
-  const [trackEmail, setTrackEmail] = useState("");
-  const [trackLoading, setTrackLoading] = useState(false);
-  const [trackError, setTrackError] = useState<string | null>(null);
-  const [trackResult, setTrackResult] = useState<{
-    trackingId: string;
-    status: string;
-    position: string;
-    employmentType: string;
-    submittedAt: string;
-    statusHistory: Array<{ status: string; changedAt: string; note?: string }>;
-    interviews: Array<{
-      scheduledAt: string;
-      timezone: string;
-      format: string;
-      meetingLinkOrLocation: string;
-      interviewerName: string;
-    }>;
-  } | null>(null);
-
+  // Support legacy ?resume= or ?track= query links cleanly
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const rsm = params.get("resume");
     const trk = params.get("track");
-    const roleParam = params.get("role");
-
     if (rsm) {
-      setResumeToken(rsm);
-      setTimeout(() => {
-        document
-          .getElementById("application-wizard")
-          ?.scrollIntoView({ behavior: "smooth" });
-      }, 200);
+      router.replace(`/careers/apply?resume=${encodeURIComponent(rsm)}`);
+    } else if (trk) {
+      router.replace(`/careers/track?id=${encodeURIComponent(trk)}`);
     }
-    if (trk) {
-      setTrackId(trk);
-      setTimeout(() => {
-        document
-          .getElementById("track-application")
-          ?.scrollIntoView({ behavior: "smooth" });
-      }, 200);
-    }
-    if (roleParam && ROLE_CATALOG.some((r) => r.title === roleParam)) {
-      setSelectedRole(roleParam as RecruitmentPosition);
-    }
-  }, []);
+  }, [router]);
 
   const filteredRoles = useMemo(() => {
     const q = roleSearch.trim().toLowerCase();
@@ -98,39 +58,6 @@ export function CareersPortalClient() {
       );
     });
   }, [departmentFilter, roleSearch]);
-
-  const handleApplyRole = (role: RecruitmentPosition) => {
-    setSelectedRole(role);
-    document
-      .getElementById("application-wizard")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  const handleTrackLookup = async (id: string, email: string) => {
-    setTrackError(null);
-    setTrackResult(null);
-    if (!id.trim() || !email.trim()) {
-      setTrackError("Enter both your Tracking ID and Email Address.");
-      return;
-    }
-    setTrackLoading(true);
-    try {
-      const url = new URL("/api/recruitment/track", window.location.origin);
-      url.searchParams.set("trackingId", id.trim());
-      url.searchParams.set("email", email.trim());
-      const res = await fetch(url.toString());
-      const json = await res.json();
-      if (!res.ok) {
-        setTrackError(json.error || "Application not found.");
-        return;
-      }
-      setTrackResult(json);
-    } catch {
-      setTrackError("Unable to reach tracking service.");
-    } finally {
-      setTrackLoading(false);
-    }
-  };
 
   return (
     <main className="min-h-screen pt-24 pb-20 px-4 sm:px-6 relative z-10">
@@ -162,42 +89,29 @@ export function CareersPortalClient() {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="max-w-2xl mx-auto text-sm sm:text-lg text-slate-600 dark:text-slate-300"
           >
-            Join a fast-moving engineering, AI research, and product team shipping
-            modern software. Apply in minutes with save-and-resume support and live
-            status tracking.
+            Explore our open roles, review responsibilities, and submit your
+            structured application on a dedicated step-by-step flow.
           </motion.p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <Button3D
-              variant="primary"
-              onClick={() =>
-                document
-                  .getElementById("application-wizard")
-                  ?.scrollIntoView({ behavior: "smooth" })
-              }
+            <a
+              href="#open-positions"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-500/25 hover:opacity-95 transition-opacity"
             >
-              Start Application <ArrowRight className="w-4 h-4" />
-            </Button3D>
-            <Button3D
-              variant="outline"
-              onClick={() =>
-                document
-                  .getElementById("open-positions")
-                  ?.scrollIntoView({ behavior: "smooth" })
-              }
+              Explore {ROLE_CATALOG.length} Open Roles <ArrowRight className="w-4 h-4" />
+            </a>
+            <Link
+              href="/careers/apply"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold border border-slate-300 dark:border-white/15 bg-white/70 dark:bg-slate-900/60 text-slate-800 dark:text-slate-100 hover:border-primary-start transition-colors"
             >
-              Explore {ROLE_CATALOG.length} Open Roles
-            </Button3D>
-            <Button3D
-              variant="ghost"
-              onClick={() =>
-                document
-                  .getElementById("track-application")
-                  ?.scrollIntoView({ behavior: "smooth" })
-              }
+              Direct Application Form
+            </Link>
+            <Link
+              href="/careers/track"
+              className="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 hover:text-primary-start dark:hover:text-accent transition-colors"
             >
-              Track Application
-            </Button3D>
+              <Clock className="w-4 h-4" /> Track Application
+            </Link>
           </div>
 
           {/* Highlights strip */}
@@ -251,10 +165,10 @@ export function CareersPortalClient() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <span className="text-xs font-bold uppercase tracking-widest text-primary-start dark:text-accent">
-                Open Opportunities
+                Step 1 • Choose a Role
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold font-heading text-slate-900 dark:text-white mt-1">
-                Find Your Role
+                Open Positions
               </h2>
             </div>
 
@@ -288,208 +202,64 @@ export function CareersPortalClient() {
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredRoles.map((role) => {
-              const isSelected = selectedRole === role.title;
-              return (
-                <GlassCard
-                  key={role.title}
-                  enableTilt={false}
-                  className={`p-5 flex flex-col justify-between gap-4 ${
-                    isSelected
-                      ? "ring-2 ring-primary-start border-primary-start/60"
-                      : ""
-                  }`}
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-primary-start/10 text-primary-start dark:text-accent">
-                        {role.department}
-                      </span>
-                      <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                        {role.locations}
-                      </span>
-                    </div>
-
-                    <div>
-                      <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                        <Briefcase className="w-4 h-4 text-primary-start dark:text-accent shrink-0" />
-                        {role.title}
-                      </h3>
-                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
-                        {role.summary}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap gap-1.5">
-                      {role.highlights.map((h) => (
-                        <span
-                          key={h}
-                          className="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300"
-                        >
-                          {h}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="pt-3 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                      {role.types.join(" • ")}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleApplyRole(role.title)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-primary-start text-white hover:opacity-90 transition-opacity"
-                    >
-                      {isSelected ? "Selected" : "Apply"} <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </GlassCard>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* 10-Step Application Wizard */}
-        <section className="space-y-4">
-          <div className="text-center space-y-2">
-            <span className="text-xs font-bold uppercase tracking-widest text-primary-start dark:text-accent">
-              10-Step Structured Application
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-bold font-heading text-slate-900 dark:text-white">
-              Submit Your Application
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-xl mx-auto">
-              Your progress is saved locally as you type, and you can generate a secure
-              server-side resume link at any step.
-            </p>
-          </div>
-
-          <ApplicationWizard
-            selectedRole={selectedRole}
-            initialResumeToken={resumeToken}
-            onTrackApplication={(id, email) => {
-              setTrackId(id);
-              setTrackEmail(email);
-              handleTrackLookup(id, email);
-              document
-                .getElementById("track-application")
-                ?.scrollIntoView({ behavior: "smooth" });
-            }}
-          />
-        </section>
-
-        {/* Application Status Tracker */}
-        <section id="track-application" className="scroll-mt-24">
-          <GlassCard enableTilt={false} className="p-6 sm:p-8 space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h2 className="text-xl font-bold font-heading text-slate-900 dark:text-white flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-primary-start dark:text-accent" />
-                  Track Existing Application
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-                  Enter your Tracking ID and registered Email Address to check live review
-                  status and interview schedules.
-                </p>
-              </div>
-              <span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
-                <Lock className="w-3.5 h-3.5" /> Email-verified lookup
-              </span>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleTrackLookup(trackId, trackEmail);
-              }}
-              className="grid sm:grid-cols-12 gap-3"
-            >
-              <input
-                type="text"
-                value={trackId}
-                onChange={(e) => setTrackId(e.target.value)}
-                placeholder="Tracking ID (e.g., APP-20261212-A1B2C3)"
-                className="sm:col-span-5 px-4 py-2.5 rounded-xl border border-slate-300/80 dark:border-white/15 bg-white/80 dark:bg-slate-900/70 text-sm text-slate-900 dark:text-white outline-none focus:border-primary-start"
-              />
-              <input
-                type="email"
-                value={trackEmail}
-                onChange={(e) => setTrackEmail(e.target.value)}
-                placeholder="Candidate Email Address"
-                className="sm:col-span-5 px-4 py-2.5 rounded-xl border border-slate-300/80 dark:border-white/15 bg-white/80 dark:bg-slate-900/70 text-sm text-slate-900 dark:text-white outline-none focus:border-primary-start"
-              />
-              <Button3D
-                type="submit"
-                variant="primary"
-                disabled={trackLoading}
-                className="sm:col-span-2"
+            {filteredRoles.map((role) => (
+              <GlassCard
+                key={role.slug}
+                enableTilt={false}
+                className="p-5 flex flex-col justify-between gap-4 hover:border-primary-start/60 transition-colors"
               >
-                {trackLoading ? "Checking..." : "Track"}
-              </Button3D>
-            </form>
-
-            {trackError && (
-              <p className="text-xs text-rose-500 font-medium">{trackError}</p>
-            )}
-
-            {trackResult && (
-              <div className="rounded-2xl border border-slate-200 dark:border-white/15 bg-white/70 dark:bg-slate-950/60 p-5 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <div className="text-xs font-semibold text-slate-500">
-                      {trackResult.trackingId}
-                    </div>
-                    <div className="text-lg font-bold text-slate-900 dark:text-white">
-                      {trackResult.position} ({trackResult.employmentType})
-                    </div>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-primary-start/10 text-primary-start dark:text-accent">
+                      {role.department}
+                    </span>
+                    <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      {role.locations}
+                    </span>
                   </div>
-                  <span
-                    className={`px-3 py-1 rounded-full text-xs font-bold border ${
-                      STATUS_META[trackResult.status]?.badgeClass || ""
-                    }`}
-                  >
-                    {STATUS_META[trackResult.status]?.label || trackResult.status}
-                  </span>
-                </div>
 
-                {trackResult.interviews.length > 0 && (
-                  <div className="p-3.5 rounded-xl bg-purple-500/10 border border-purple-500/25 space-y-1 text-xs sm:text-sm">
-                    <div className="font-bold text-purple-700 dark:text-purple-300">
-                      Scheduled Interview
-                    </div>
-                    {trackResult.interviews.map((intv, i) => (
-                      <div key={i} className="text-slate-700 dark:text-slate-200">
-                        {intv.scheduledAt} ({intv.timezone}) • {intv.format} •{" "}
-                        {intv.meetingLinkOrLocation} (with {intv.interviewerName})
-                      </div>
+                  <div>
+                    <Link
+                      href={`/careers/jobs/${role.slug}`}
+                      className="text-lg font-bold text-slate-900 dark:text-white hover:text-primary-start dark:hover:text-accent transition-colors flex items-center gap-2"
+                    >
+                      <Briefcase className="w-4 h-4 text-primary-start dark:text-accent shrink-0" />
+                      {role.title}
+                    </Link>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                      {role.summary}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {role.highlights.map((h) => (
+                      <span
+                        key={h}
+                        className="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300"
+                      >
+                        {h}
+                      </span>
                     ))}
                   </div>
-                )}
-
-                <div className="space-y-2">
-                  <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Timeline
-                  </div>
-                  {trackResult.statusHistory.map((h, i) => (
-                    <div
-                      key={i}
-                      className="flex items-start gap-2.5 text-xs text-slate-700 dark:text-slate-300"
-                    >
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                      <div>
-                        <span className="font-semibold">
-                          {STATUS_META[h.status]?.label || h.status}
-                        </span>{" "}
-                        — {new Date(h.changedAt).toLocaleString()}
-                        {h.note ? ` (${h.note})` : ""}
-                      </div>
-                    </div>
-                  ))}
                 </div>
-              </div>
-            )}
-          </GlassCard>
+
+                <div className="pt-3 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between gap-2">
+                  <Link
+                    href={`/careers/jobs/${role.slug}`}
+                    className="text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-primary-start dark:hover:text-accent transition-colors"
+                  >
+                    View Details
+                  </Link>
+                  <Link
+                    href={`/careers/apply?role=${encodeURIComponent(role.slug)}`}
+                    className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-primary-start text-white hover:opacity-90 transition-opacity"
+                  >
+                    Apply <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </GlassCard>
+            ))}
+          </div>
         </section>
       </div>
     </main>

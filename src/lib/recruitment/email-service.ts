@@ -278,7 +278,7 @@ export async function dispatchNewApplicationEmails(
   const candidateHtml = buildCandidateConfirmationEmailHtml({
     trackingId: app.trackingId,
     data: app.data,
-    trackUrl: `${baseUrl}/careers?track=${encodeURIComponent(app.trackingId)}`,
+    trackUrl: `${baseUrl}/careers/track?id=${encodeURIComponent(app.trackingId)}&email=${encodeURIComponent(app.data.email)}`,
   });
 
   const [teamLog, candidateLog] = await Promise.all([
@@ -318,7 +318,7 @@ export async function dispatchStatusUpdateEmail(params: {
     trackingId: params.app.trackingId,
     status: params.status,
     note: params.note,
-    trackUrl: `${baseUrl}/careers?track=${encodeURIComponent(params.app.trackingId)}`,
+    trackUrl: `${baseUrl}/careers/track?id=${encodeURIComponent(params.app.trackingId)}&email=${encodeURIComponent(params.app.data.email)}`,
   });
 
   return sendWithRetryAndLog({
@@ -343,7 +343,7 @@ export async function dispatchInterviewInviteEmail(params: {
     position: effectiveRole,
     trackingId: params.app.trackingId,
     interview: params.interview,
-    trackUrl: `${baseUrl}/careers?track=${encodeURIComponent(params.app.trackingId)}`,
+    trackUrl: `${baseUrl}/careers/track?id=${encodeURIComponent(params.app.trackingId)}&email=${encodeURIComponent(params.app.data.email)}`,
   });
 
   return sendWithRetryAndLog({
@@ -363,7 +363,7 @@ export async function dispatchDraftResumeEmail(params: {
   req?: Request;
 }): Promise<EmailDeliveryLogRecord> {
   const baseUrl = getPublicBaseUrl(params.req);
-  const resumeUrl = `${baseUrl}/careers?resume=${encodeURIComponent(params.resumeToken)}`;
+  const resumeUrl = `${baseUrl}/careers/apply?resume=${encodeURIComponent(params.resumeToken)}`;
   const html = buildDraftResumeEmailHtml({
     email: params.email,
     resumeUrl,
