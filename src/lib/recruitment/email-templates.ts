@@ -182,6 +182,8 @@ export function buildRecruitmentTeamEmailHtml(params: {
         ${
           data.experienceLevel === "Experienced"
             ? [
+                row("Min. 3 Years in One Company?", data.minThreeYearsInOneCompany || "—"),
+                row("Longest Tenure in One Company", data.longestSingleCompanyYears ? `${data.longestSingleCompanyYears} years (${data.longestTenureCompanyName || "—"})` : "—"),
                 row("Total Experience", data.totalExperience),
                 row("Previous Organization", data.previousOrganization),
                 row("Previous Designation", data.previousDesignation),

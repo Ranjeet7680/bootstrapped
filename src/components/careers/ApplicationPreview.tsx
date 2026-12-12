@@ -186,6 +186,18 @@ export function ApplicationPreview({
         <Item label="Candidate Level" value={data.experienceLevel} />
         {data.experienceLevel === "Experienced" && (
           <>
+            <Item
+              label="Min. 3 Years in One Company?"
+              value={data.minThreeYearsInOneCompany}
+            />
+            <Item
+              label="Longest Single-Company Tenure"
+              value={
+                data.longestSingleCompanyYears
+                  ? `${data.longestSingleCompanyYears} years (${data.longestTenureCompanyName || "—"})`
+                  : "—"
+              }
+            />
             <Item label="Total Experience" value={data.totalExperience} />
             <Item label="Previous Organization" value={data.previousOrganization} />
             <Item label="Previous Designation" value={data.previousDesignation} />

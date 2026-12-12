@@ -173,6 +173,9 @@ export const careerApplicationSchema = z
 
     // Step 7
     experienceLevel: z.enum(["Fresher", "Experienced"]),
+    minThreeYearsInOneCompany: z.enum(["Yes", "No"]).optional(),
+    longestSingleCompanyYears: z.string().trim().max(20).optional().or(z.literal("")),
+    longestTenureCompanyName: z.string().trim().max(140).optional().or(z.literal("")),
     totalExperience: z.string().trim().max(80).optional().or(z.literal("")),
     previousOrganization: z.string().trim().max(140).optional().or(z.literal("")),
     previousDesignation: z.string().trim().max(140).optional().or(z.literal("")),
@@ -230,6 +233,28 @@ export const careerApplicationSchema = z
     }
 
     if (data.experienceLevel === "Experienced") {
+      if (data.minThreeYearsInOneCompany !== "Yes") {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["minThreeYearsInOneCompany"],
+          message: "This position requires a minimum of 3 years continuous experience in one company",
+        });
+      }
+      const tenureNum = Number(data.longestSingleCompanyYears || 0);
+      if (!data.longestSingleCompanyYears?.trim() || Number.isNaN(tenureNum) || tenureNum < 3) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["longestSingleCompanyYears"],
+          message: "Enter at least 3 years of continuous tenure in a single company",
+        });
+      }
+      if (!data.longestTenureCompanyName?.trim()) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["longestTenureCompanyName"],
+          message: "Enter the company name for your 3+ year tenure",
+        });
+      }
       if (!data.totalExperience?.trim()) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
@@ -395,6 +420,16 @@ export function validateStepPayload(step: number, rawData: object) {
     if (level !== "Fresher" && level !== "Experienced") {
       setErr("experienceLevel", "Select Fresher or Experienced");
     } else if (level === "Experienced") {
+      if (data.minThreeYearsInOneCompany !== "Yes") {
+        setErr("minThreeYearsInOneCompany", "Minimum 3 years in one company is required");
+      }
+      const tenureNum = Number(data.longestSingleCompanyYears || 0);
+      if (!String(data.longestSingleCompanyYears || "").trim() || Number.isNaN(tenureNum) || tenureNum < 3) {
+        setErr("longestSingleCompanyYears", "Must be at least 3 years in one company");
+      }
+      if (!String(data.longestTenureCompanyName || "").trim()) {
+        setErr("longestTenureCompanyName", "Enter the company name for your 3+ year tenure");
+      }
       if (!String(data.totalExperience || "").trim()) setErr("totalExperience", "Required for experienced candidates");
       if (!String(data.previousOrganization || "").trim()) setErr("previousOrganization", "Required for experienced candidates");
       if (!String(data.previousDesignation || "").trim()) setErr("previousDesignation", "Required for experienced candidates");

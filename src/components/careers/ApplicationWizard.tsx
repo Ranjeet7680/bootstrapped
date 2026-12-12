@@ -157,7 +157,10 @@ function createInitialPayload(defaultRole?: RecruitmentPosition): CareerApplicat
     education: [newEducation()],
     certifications: [],
 
-    experienceLevel: "Fresher",
+    experienceLevel: "Experienced",
+    minThreeYearsInOneCompany: "Yes",
+    longestSingleCompanyYears: "",
+    longestTenureCompanyName: "",
     totalExperience: "",
     previousOrganization: "",
     previousDesignation: "",
@@ -1849,8 +1852,118 @@ export function ApplicationWizard({
                     </div>
                   </div>
 
+                  {form.experienceLevel === "Fresher" && (
+                    <div className="p-4 rounded-2xl border border-amber-500/35 bg-amber-500/10 text-xs sm:text-sm text-amber-800 dark:text-amber-200 flex items-start gap-2.5">
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-300" />
+                      <div>
+                        <strong>Eligibility Notice:</strong> Standard roles require a{" "}
+                        <strong>minimum of 3 years continuous experience in one company</strong>.
+                        You may still submit as a Fresher for Internship / Fellowship consideration, or switch to Experienced if you meet the 3-year tenure requirement.
+                      </div>
+                    </div>
+                  )}
+
                   {form.experienceLevel === "Experienced" && (
                     <div className="space-y-4 p-4 sm:p-5 rounded-2xl border border-primary-start/25 bg-primary-start/5 dark:bg-slate-900/50">
+                      <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 space-y-3">
+                        <div className="text-xs sm:text-sm font-bold text-amber-800 dark:text-amber-200">
+                          * Minimum 3 Years Experience in One Company Verification
+                        </div>
+                        <div className="grid sm:grid-cols-3 gap-3">
+                          <div>
+                            <span className={labelCls}>
+                              3+ Years in One Company?{" "}
+                              <span className="text-rose-500">*</span>
+                            </span>
+                            <div className="grid grid-cols-2 gap-2">
+                              {(["Yes", "No"] as const).map((opt) => (
+                                <button
+                                  key={opt}
+                                  type="button"
+                                  onClick={() =>
+                                    updateField("minThreeYearsInOneCompany", opt)
+                                  }
+                                  className={`py-2 rounded-xl border text-xs font-semibold transition-all ${
+                                    form.minThreeYearsInOneCompany === opt
+                                      ? "bg-primary-start text-white border-primary-start"
+                                      : "bg-white dark:bg-slate-900 border-slate-300 dark:border-white/15"
+                                  }`}
+                                >
+                                  {opt}
+                                </button>
+                              ))}
+                            </div>
+                            {errors.minThreeYearsInOneCompany && (
+                              <p className="text-xs text-rose-500 mt-1">
+                                {errors.minThreeYearsInOneCompany}
+                              </p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label
+                              className={labelCls}
+                              htmlFor="longestSingleCompanyYears"
+                            >
+                              Longest Tenure (Years){" "}
+                              <span className="text-rose-500">*</span>
+                            </label>
+                            <input
+                              id="longestSingleCompanyYears"
+                              type="number"
+                              step="0.5"
+                              min="0"
+                              value={form.longestSingleCompanyYears || ""}
+                              onChange={(e) =>
+                                updateField(
+                                  "longestSingleCompanyYears",
+                                  e.target.value
+                                )
+                              }
+                              placeholder="e.g., 3.5"
+                              className={inputCls(
+                                Boolean(errors.longestSingleCompanyYears)
+                              )}
+                            />
+                            {errors.longestSingleCompanyYears && (
+                              <p className="text-xs text-rose-500 mt-1">
+                                {errors.longestSingleCompanyYears}
+                              </p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label
+                              className={labelCls}
+                              htmlFor="longestTenureCompanyName"
+                            >
+                              Company Name (3+ Yrs){" "}
+                              <span className="text-rose-500">*</span>
+                            </label>
+                            <input
+                              id="longestTenureCompanyName"
+                              type="text"
+                              value={form.longestTenureCompanyName || ""}
+                              onChange={(e) =>
+                                updateField(
+                                  "longestTenureCompanyName",
+                                  e.target.value
+                                )
+                              }
+                              placeholder="e.g., Infosys / Acme Corp"
+                              className={inputCls(
+                                Boolean(errors.longestTenureCompanyName)
+                              )}
+                            />
+                            {errors.longestTenureCompanyName && (
+                              <p className="text-xs text-rose-500 mt-1">
+                                {errors.longestTenureCompanyName}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
                       <div className="grid sm:grid-cols-2 gap-4">
                         <div>
                           <label className={labelCls} htmlFor="totalExperience">

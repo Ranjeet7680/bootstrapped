@@ -50,29 +50,26 @@ export function CareersApplyClient() {
             Careers
           </Link>
           <ChevronRight className="w-3.5 h-3.5" />
-          {selectedRole && roleSlug ? (
+          <Link
+            href="/careers/jobs"
+            className="hover:text-primary-start dark:hover:text-accent font-medium transition-colors"
+          >
+            Jobs
+          </Link>
+          <ChevronRight className="w-3.5 h-3.5" />
+          {selectedRole && roleSlug && (
             <>
               <Link
                 href={`/careers/jobs/${roleSlug}`}
                 className="hover:text-primary-start dark:hover:text-accent font-medium transition-colors"
               >
-                {selectedRole}
-              </Link>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </>
-          ) : (
-            <>
-              <Link
-                href="/careers#open-positions"
-                className="hover:text-primary-start dark:hover:text-accent font-medium transition-colors"
-              >
-                Jobs
+                {selectedRole} (Details)
               </Link>
               <ChevronRight className="w-3.5 h-3.5" />
             </>
           )}
           <span className="font-semibold text-slate-900 dark:text-white">
-            Application Form
+            Job Form
           </span>
         </nav>
 

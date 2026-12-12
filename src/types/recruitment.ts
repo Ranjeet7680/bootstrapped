@@ -146,6 +146,9 @@ export interface CareerApplicationPayload {
 
   // Step 7: Professional Experience
   experienceLevel: "Fresher" | "Experienced";
+  minThreeYearsInOneCompany?: "Yes" | "No";
+  longestSingleCompanyYears?: string;
+  longestTenureCompanyName?: string;
   totalExperience?: string;
   previousOrganization?: string;
   previousDesignation?: string;

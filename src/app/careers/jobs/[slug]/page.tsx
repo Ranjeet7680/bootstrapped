@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
+  Award,
   Briefcase,
   CheckCircle2,
   ChevronRight,
@@ -67,14 +68,14 @@ export default async function JobDetailPage({
             </Link>
             <ChevronRight className="w-3.5 h-3.5" />
             <Link
-              href="/careers#open-positions"
+              href="/careers/jobs"
               className="hover:text-primary-start dark:hover:text-accent font-medium transition-colors"
             >
               Jobs
             </Link>
             <ChevronRight className="w-3.5 h-3.5" />
             <span className="font-semibold text-slate-900 dark:text-white">
-              {role.title}
+              {role.title} (Job Details)
             </span>
           </nav>
 
@@ -116,15 +117,40 @@ export default async function JobDetailPage({
                   href={applyHref}
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-500/25 hover:opacity-95 transition-opacity"
                 >
-                  Apply for This Role <ArrowRight className="w-4 h-4" />
+                  Proceed to Job Form <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
-                  href="/careers"
+                  href="/careers/jobs"
                   className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-white/15 text-slate-700 dark:text-slate-200 hover:border-primary-start transition-colors"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" /> Back to All Roles
+                  <ArrowLeft className="w-3.5 h-3.5" /> Back to All Jobs
                 </Link>
               </div>
+            </div>
+
+            {/* Mandatory Experience Eligibility Callout */}
+            <div className="p-4 sm:p-5 rounded-2xl border border-amber-500/35 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="p-2 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-300 shrink-0">
+                  <Award className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="text-sm font-bold text-amber-800 dark:text-amber-200">
+                    * Eligibility Requirement: Minimum 3 Years Experience in One Company
+                  </div>
+                  <p className="text-xs text-amber-700/90 dark:text-amber-300/90 mt-0.5">
+                    Candidates must have at least 3 continuous years of professional
+                    experience within a single organization to qualify for this role.
+                    You will be asked to verify your tenure in Step 7 of the job form.
+                  </p>
+                </div>
+              </div>
+              <Link
+                href={applyHref}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 text-white hover:bg-amber-700 transition-colors shrink-0"
+              >
+                I Qualify — Apply Now <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </GlassCard>
 

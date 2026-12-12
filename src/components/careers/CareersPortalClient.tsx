@@ -94,17 +94,17 @@ export function CareersPortalClient() {
           </motion.p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <a
-              href="#open-positions"
+            <Link
+              href="/careers/jobs"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-500/25 hover:opacity-95 transition-opacity"
             >
-              Explore {ROLE_CATALOG.length} Open Roles <ArrowRight className="w-4 h-4" />
-            </a>
+              Browse Open Jobs ({ROLE_CATALOG.length}) <ArrowRight className="w-4 h-4" />
+            </Link>
             <Link
               href="/careers/apply"
               className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold border border-slate-300 dark:border-white/15 bg-white/70 dark:bg-slate-900/60 text-slate-800 dark:text-slate-100 hover:border-primary-start transition-colors"
             >
-              Direct Application Form
+              Direct Job Form
             </Link>
             <Link
               href="/careers/track"
@@ -244,17 +244,14 @@ export function CareersPortalClient() {
                 </div>
 
                 <div className="pt-3 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-300">
+                    Min. 3 yrs in 1 company
+                  </span>
                   <Link
                     href={`/careers/jobs/${role.slug}`}
-                    className="text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-primary-start dark:hover:text-accent transition-colors"
-                  >
-                    View Details
-                  </Link>
-                  <Link
-                    href={`/careers/apply?role=${encodeURIComponent(role.slug)}`}
                     className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-primary-start text-white hover:opacity-90 transition-opacity"
                   >
-                    Apply <ArrowRight className="w-3.5 h-3.5" />
+                    Job Details <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
               </GlassCard>
