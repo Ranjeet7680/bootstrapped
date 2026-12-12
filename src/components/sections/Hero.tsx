@@ -64,7 +64,7 @@ export const Hero = () => {
                 >
                     <motion.div
                         variants={itemVariants}
-                        className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/85 dark:bg-slate-900/85 border border-black/10 dark:border-white/10 shadow-sm backdrop-blur-md"
+                        className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/90 dark:bg-slate-900/90 border border-emerald-500/30 dark:border-emerald-400/25 shadow-md shadow-emerald-500/10 backdrop-blur-md"
                     >
                         <span className="relative flex h-2.5 w-2.5">
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -102,12 +102,14 @@ export const Hero = () => {
                         className="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1"
                     >
                         {topSkills.map((skill) => (
-                            <span
+                            <motion.span
                                 key={skill}
-                                className="px-3 py-1 text-xs font-semibold rounded-lg bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:border-primary-start/50 transition-colors"
+                                whileHover={{ y: -2, scale: 1.05 }}
+                                transition={{ type: "spring", stiffness: 400, damping: 24 }}
+                                className="px-3.5 py-1 text-xs font-semibold rounded-full bg-white/75 dark:bg-white/5 border border-indigo-500/20 dark:border-white/10 text-gray-800 dark:text-gray-200 shadow-xs hover:border-primary-start/60 hover:text-primary-start dark:hover:text-accent hover:shadow-sm transition-colors cursor-default"
                             >
                                 #{skill}
-                            </span>
+                            </motion.span>
                         ))}
                     </motion.div>
 
@@ -181,7 +183,9 @@ export const Hero = () => {
                     onMouseLeave={() => setIsPaused(false)}
                 >
                     <div className="relative w-full max-w-md sm:max-w-lg aspect-[4/3] sm:aspect-[16/10]">
-                        <div className="hidden sm:block absolute -inset-4 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 rounded-3xl blur-2xl opacity-35 animate-pulse" />
+                        {/* Layered Animated Aurora Halo */}
+                        <div className="hidden sm:block absolute -inset-5 bg-gradient-to-tr from-blue-500/45 via-indigo-500/35 to-cyan-400/40 rounded-3xl blur-2xl animate-float-slow pointer-events-none" />
+                        <div className="hidden sm:block absolute -inset-4 bg-gradient-to-bl from-purple-500/35 via-pink-500/30 to-transparent rounded-3xl blur-2xl animate-float-slow-reverse pointer-events-none" />
 
                         <motion.div
                             drag="x"
@@ -191,8 +195,11 @@ export const Hero = () => {
                                 if (info.offset.x < -50) goNext();
                                 else if (info.offset.x > 50) goPrev();
                             }}
-                            className="relative z-10 w-full h-full rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-white/20 dark:border-white/10 bg-white/10 dark:bg-slate-900/40 backdrop-blur-md shadow-2xl group cursor-grab active:cursor-grabbing touch-pan-y"
+                            animate={{ y: [0, -5, 0] }}
+                            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                            className="relative z-10 w-full h-full rounded-2xl sm:rounded-3xl p-[2px] bg-gradient-to-br from-blue-500/60 via-purple-500/50 to-cyan-400/60 shadow-2xl shadow-indigo-500/20 group cursor-grab active:cursor-grabbing touch-pan-y"
                         >
+                            <div className="relative w-full h-full rounded-[14px] sm:rounded-[22px] overflow-hidden bg-slate-900/60 backdrop-blur-md">
                             <AnimatePresence mode="wait">
                                 <motion.div
                                     key={currentImageIndex}
@@ -212,11 +219,11 @@ export const Hero = () => {
                                 </motion.div>
                             </AnimatePresence>
 
-                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/15 to-transparent" />
 
                             <div className="absolute bottom-3.5 left-4 right-24 z-20">
                                 <p className="text-white font-bold text-sm sm:text-lg line-clamp-1">{currentImg.title}</p>
-                                <p className="text-gray-200 text-xs font-medium line-clamp-1">{currentImg.subtitle}</p>
+                                <p className="text-cyan-200/90 text-xs font-medium line-clamp-1">{currentImg.subtitle}</p>
                             </div>
 
                             <div className="absolute bottom-3.5 right-3.5 z-30 flex items-center gap-1.5">
@@ -238,6 +245,18 @@ export const Hero = () => {
                                 >
                                     <ChevronRight className="w-4 h-4" />
                                 </button>
+                            </div>
+
+                            {/* Auto-advance slide progress bar */}
+                            {heroGallery.length > 1 && !isPaused && (
+                                <motion.div
+                                    key={`progress-${currentImageIndex}`}
+                                    initial={{ scaleX: 0 }}
+                                    animate={{ scaleX: 1 }}
+                                    transition={{ duration: 5, ease: "linear" }}
+                                    className="absolute bottom-0 left-0 right-0 h-[3px] bg-gradient-to-r from-blue-400 via-purple-400 to-cyan-400 origin-left z-30"
+                                />
+                            )}
                             </div>
                         </motion.div>
 

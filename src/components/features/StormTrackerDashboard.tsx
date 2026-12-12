@@ -1,9 +1,15 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Button3D } from "@/components/ui/Button3D";
 import { useSettings } from "@/context/SettingsContext";
+import {
+    BasemapStyle,
+    MAP_VIEWPORT_PRESETS,
+    WeatherTileOverlay,
+} from "@/components/features/StormLeafletMap";
 import {
     AVAILABLE_MODELS,
     BASIN_INFO,
@@ -18,10 +24,21 @@ import {
     haversineDistanceKm,
     SAFFIR_SIMPSON_SCALE,
     SAMPLE_STORMS_GEOJSON,
-    StormFeature,
     StormFeatureType,
     StormGeoJsonResponse,
 } from "@/lib/storm-tracker";
+
+const DynamicStormLeafletMap = dynamic(
+    () => import("@/components/features/StormLeafletMap").then((m) => m.StormLeafletMap),
+    {
+        ssr: false,
+        loading: () => (
+            <div className="w-full h-[380px] sm:h-[460px] rounded-2xl bg-slate-200/60 dark:bg-slate-900/70 animate-pulse flex items-center justify-center text-xs font-semibold text-gray-500 dark:text-gray-400">
+                Loading interactive map tiles...
+            </div>
+        ),
+    }
+);
 import {
     Activity,
     Bell,
@@ -56,110 +73,9 @@ interface StormApiResponse extends StormGeoJsonResponse {
 type QueryMode = "default" | "custom" | "all" | "single_model";
 type ActiveTab = "tracker" | "guide";
 
-interface ViewportBounds {
-    id: string;
-    label: string;
-    minLon: number;
-    maxLon: number;
-    minLat: number;
-    maxLat: number;
-}
-
-const VIEWPORTS: ViewportBounds[] = [
-    { id: "global", label: "Global Basins", minLon: -180, maxLon: 180, minLat: -60, maxLat: 65 },
-    { id: "al", label: "AL · Atlantic", minLon: -102, maxLon: -15, minLat: 5, maxLat: 52 },
-    { id: "ep_cp", label: "EP/CP · E/C Pacific", minLon: -175, maxLon: -78, minLat: 2, maxLat: 45 },
-    { id: "wp", label: "WP · W. Pacific", minLon: 100, maxLon: 175, minLat: 2, maxLat: 48 },
-    { id: "io_sh", label: "IO/SH · Indian & South", minLon: 32, maxLon: 175, minLat: -45, maxLat: 32 },
-];
-
-// Simplified continent outlines ([lon, lat]) for clear geographic orientation without external map tiles
-const CONTINENT_POLYGONS: [number, number][][] = [
-    // North America
-    [
-        [-168, 65], [-162, 55], [-135, 57], [-125, 48], [-124, 40], [-117, 32],
-        [-110, 23], [-105, 19], [-92, 15], [-84, 10], [-78, 9], [-83, 15],
-        [-88, 21], [-97, 22], [-97, 28], [-90, 30], [-82, 29], [-80, 25],
-        [-81, 31], [-75, 36], [-70, 42], [-64, 46], [-55, 52], [-66, 61],
-        [-82, 62], [-95, 68], [-135, 69], [-168, 65],
-    ],
-    // South America
-    [
-        [-78, 9], [-72, 11], [-61, 10], [-50, 1], [-35, -6], [-39, -15],
-        [-43, -23], [-53, -34], [-64, -42], [-68, -54], [-74, -52], [-73, -40],
-        [-71, -30], [-70, -18], [-81, -5], [-78, 9],
-    ],
-    // Europe
-    [
-        [-9, 36], [-9, 43], [-2, 44], [-5, 48], [2, 51], [8, 54], [6, 61],
-        [18, 69], [32, 70], [44, 66], [42, 43], [28, 41], [23, 37], [16, 38],
-        [12, 44], [5, 43], [0, 39], [-9, 36],
-    ],
-    // Africa
-    [
-        [-17, 15], [-12, 28], [-5, 36], [10, 37], [25, 32], [33, 31], [43, 12],
-        [51, 12], [41, -2], [40, -14], [33, -26], [20, -35], [14, -22], [11, -6],
-        [8, 4], [-8, 5], [-17, 15],
-    ],
-    // Asia
-    [
-        [33, 31], [36, 37], [42, 43], [55, 46], [68, 55], [75, 68], [105, 74],
-        [140, 72], [172, 65], [162, 55], [142, 52], [132, 43], [128, 35],
-        [122, 38], [121, 31], [115, 22], [108, 16], [104, 2], [98, 8],
-        [91, 22], [80, 13], [77, 8], [72, 20], [66, 25], [56, 26], [48, 29],
-        [43, 13], [35, 28], [33, 31],
-    ],
-    // Japan / Philippines / Maritime SE Asia islands (simplified)
-    [[130, 31], [136, 34], [141, 38], [145, 44], [140, 42], [135, 36], [130, 31]],
-    [[120, 18], [123, 14], [126, 7], [122, 6], [119, 13], [120, 18]],
-    // Australia
-    [
-        [114, -22], [122, -16], [131, -12], [137, -15], [142, -11], [146, -18],
-        [153, -27], [150, -37], [141, -38], [132, -32], [122, -34], [115, -34],
-        [114, -22],
-    ],
-];
-
-const MODEL_COLORS: Record<string, string> = {
-    ECMWF: "#06b6d4",
-    AVNX: "#f59e0b",
-    UKM: "#10b981",
-    HWRF: "#ec4899",
-};
-
-const SVG_WIDTH = 960;
-const SVG_HEIGHT = 480;
-
-function projectCoord([lon, lat]: [number, number], vp: ViewportBounds): [number, number] {
-    const x = ((lon - vp.minLon) / (vp.maxLon - vp.minLon)) * SVG_WIDTH;
-    const y = ((vp.maxLat - lat) / (vp.maxLat - vp.minLat)) * SVG_HEIGHT;
-    return [x, y];
-}
-
-function ringToSvgPath(ring: [number, number][], vp: ViewportBounds): string {
-    if (ring.length === 0) return "";
-    return (
-        ring
-            .map((coord, idx) => {
-                const [x, y] = projectCoord(coord, vp);
-                return `${idx === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
-            })
-            .join(" ") + " Z"
-    );
-}
-
-function lineToSvgPath(coords: [number, number][], vp: ViewportBounds): string {
-    if (coords.length === 0) return "";
-    return coords
-        .map((coord, idx) => {
-            const [x, y] = projectCoord(coord, vp);
-            return `${idx === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
-        })
-        .join(" ");
-}
-
 export const StormTrackerDashboard = () => {
     const {
+        theme,
         weatherUnit,
         setWeatherUnit,
         language,
@@ -178,6 +94,20 @@ export const StormTrackerDashboard = () => {
     } = useSettings();
 
     const [translatedAdvisory, setTranslatedAdvisory] = useState<string | null>(null);
+    const [basemapStyle, setBasemapStyle] = useState<BasemapStyle>("auto");
+    const [weatherOverlay, setWeatherOverlay] = useState<WeatherTileOverlay>("none");
+    const [focusTarget, setFocusTarget] = useState<{
+        lat: number;
+        lon: number;
+        zoom: number;
+        nonce: number;
+    } | null>(null);
+
+    const isDark =
+        theme === "dark" ||
+        (theme === "system" &&
+            typeof window !== "undefined" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
 
     const [activeTab, setActiveTab] = useState<ActiveTab>("tracker");
     const [queryMode, setQueryMode] = useState<QueryMode>("default");
@@ -210,11 +140,6 @@ export const StormTrackerDashboard = () => {
         current_position: true,
     });
     const [copiedUrl, setCopiedUrl] = useState(false);
-
-    const activeViewport = useMemo(
-        () => VIEWPORTS.find((v) => v.id === viewportId) ?? VIEWPORTS[0],
-        [viewportId]
-    );
 
     const effectiveFeatureTypesParam = useMemo(() => {
         if (queryMode === "all") return "all";
@@ -394,151 +319,21 @@ export const StormTrackerDashboard = () => {
         }
     };
 
-    const renderMapFeature = (feature: StormFeature, idx: number) => {
-        const ft = feature.properties.feature_type;
-        const sid = String(feature.properties.storm_id || feature.properties.id || "").toLowerCase();
-        const isSelected = selectedStorm?.stormId === sid;
-        const catMeta = getCategoryMeta(
-            typeof feature.properties.category === "number" ? feature.properties.category : null,
-            typeof feature.properties.wind_kts === "number" ? feature.properties.wind_kts : null
-        );
-
-        if (ft === "forecast_cone" && feature.geometry.type === "Polygon") {
-            const path = feature.geometry.coordinates.map((ring) => ringToSvgPath(ring, activeViewport)).join(" ");
-            return (
-                <path
-                    key={`fc-${idx}`}
-                    d={path}
-                    fill="rgba(14, 165, 233, 0.14)"
-                    stroke="#0284c7"
-                    strokeWidth={isSelected ? 1.8 : 1.1}
-                    strokeDasharray="5 3"
-                />
-            );
-        }
-
-        if (ft === "uncertainty_cone" && feature.geometry.type === "Polygon") {
-            const path = feature.geometry.coordinates.map((ring) => ringToSvgPath(ring, activeViewport)).join(" ");
-            return (
-                <path
-                    key={`uc-${idx}`}
-                    d={path}
-                    fill="rgba(139, 92, 246, 0.18)"
-                    stroke="#8b5cf6"
-                    strokeWidth={isSelected ? 1.5 : 0.9}
-                />
-            );
-        }
-
-        if ((ft === "wind_radii" || ft === "forecast_wind_radii") && feature.geometry.type === "Polygon") {
-            const path = feature.geometry.coordinates.map((ring) => ringToSvgPath(ring, activeViewport)).join(" ");
-            return (
-                <path
-                    key={`wr-${idx}`}
-                    d={path}
-                    fill={catMeta.color}
-                    fillOpacity={0.22}
-                    stroke={catMeta.color}
-                    strokeOpacity={0.75}
-                    strokeWidth={1.2}
-                />
-            );
-        }
-
-        if (ft === "per_model_tracks" && feature.geometry.type === "LineString") {
-            const modelName = String(feature.properties.model || "MODEL").toUpperCase();
-            const color = MODEL_COLORS[modelName] ?? "#94a3b8";
-            return (
-                <path
-                    key={`pm-${idx}`}
-                    d={lineToSvgPath(feature.geometry.coordinates, activeViewport)}
-                    fill="none"
-                    stroke={color}
-                    strokeWidth={1.3}
-                    strokeOpacity={0.75}
-                    strokeDasharray="3 2"
-                />
-            );
-        }
-
-        if ((ft === "consensus_track" || ft === "forecast_track") && feature.geometry.type === "LineString") {
-            return (
-                <path
-                    key={`ct-${idx}`}
-                    d={lineToSvgPath(feature.geometry.coordinates, activeViewport)}
-                    fill="none"
-                    stroke={catMeta.color}
-                    strokeWidth={isSelected ? 3 : 2.1}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                />
-            );
-        }
-
-        if ((ft === "consensus_point" || ft === "forecast_point") && feature.geometry.type === "Point") {
-            const [x, y] = projectCoord(feature.geometry.coordinates, activeViewport);
-            const tau = feature.properties.tau_h;
-            const wind = feature.properties.wind_kts;
-            return (
-                <g key={`cp-${idx}`} className="cursor-pointer" onClick={() => setSelectedStormId(sid)}>
-                    <circle
-                        cx={x}
-                        cy={y}
-                        r={isSelected ? 4.2 : 3.2}
-                        fill={catMeta.color}
-                        stroke="#ffffff"
-                        strokeWidth={1.2}
-                    />
-                    {isSelected && typeof tau === "number" && (
-                        <text
-                            x={x + 6}
-                            y={y - 5}
-                            fontSize={9}
-                            fontWeight={700}
-                            className="fill-slate-800 dark:fill-slate-100 pointer-events-none select-none"
-                        >
-                            +{tau}h{typeof wind === "number" ? ` · ${formatWind(wind, weatherUnit).split(" ")[0]}${weatherUnit === "metric" ? "km/h" : "kt"}` : ""}
-                        </text>
-                    )}
-                </g>
-            );
-        }
-
-        if (ft === "current_position" && feature.geometry.type === "Point") {
-            const [x, y] = projectCoord(feature.geometry.coordinates, activeViewport);
-            const name = String(feature.properties.name || sid.toUpperCase());
-            return (
-                <g key={`pos-${idx}`} className="cursor-pointer" onClick={() => setSelectedStormId(sid)}>
-                    <circle
-                        cx={x}
-                        cy={y}
-                        r={isSelected ? 12 : 9}
-                        fill={catMeta.color}
-                        fillOpacity={0.22}
-                    />
-                    <circle
-                        cx={x}
-                        cy={y}
-                        r={isSelected ? 6.5 : 5.2}
-                        fill={catMeta.color}
-                        stroke="#ffffff"
-                        strokeWidth={2}
-                    />
-                    <text
-                        x={x + 10}
-                        y={y + 4}
-                        fontSize={11}
-                        fontWeight={800}
-                        className="fill-slate-900 dark:fill-white pointer-events-none select-none"
-                    >
-                        {name} ({catMeta.shortLabel})
-                    </text>
-                </g>
-            );
-        }
-
-        return null;
-    };
+    const handleSelectStorm = useCallback(
+        (sid: string) => {
+            setSelectedStormId(sid);
+            const target = storms.find((s) => s.stormId === sid);
+            if (target?.currentPosition) {
+                setFocusTarget({
+                    lat: target.currentPosition[1],
+                    lon: target.currentPosition[0],
+                    zoom: 5,
+                    nonce: Date.now(),
+                });
+            }
+        },
+        [storms]
+    );
 
     return (
         <div className="container max-w-7xl mx-auto px-4 space-y-8">
@@ -862,12 +657,12 @@ export const StormTrackerDashboard = () => {
 
                     {/* Map + Storm List Grid */}
                     <div className="grid lg:grid-cols-12 gap-6">
-                        {/* SVG GeoJSON Map */}
+                        {/* Interactive Leaflet Map API */}
                         <div className="lg:col-span-8">
                             <GlassCard enableTilt={false} className="p-4 sm:p-5 space-y-4">
                                 <div className="flex flex-wrap items-center justify-between gap-3">
                                     <div className="flex flex-wrap items-center gap-1.5">
-                                        {VIEWPORTS.map((vp) => (
+                                        {MAP_VIEWPORT_PRESETS.map((vp) => (
                                             <button
                                                 key={vp.id}
                                                 type="button"
@@ -882,139 +677,65 @@ export const StormTrackerDashboard = () => {
                                             </button>
                                         ))}
                                     </div>
+
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <select
+                                            aria-label="Basemap tile style"
+                                            value={basemapStyle}
+                                            onChange={(e) => setBasemapStyle(e.target.value as BasemapStyle)}
+                                            className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-gray-800 dark:text-gray-200"
+                                        >
+                                            <option value="auto">CARTO Map (Auto Theme)</option>
+                                            <option value="osm">OpenStreetMap</option>
+                                            <option value="satellite">Esri Satellite</option>
+                                        </select>
+
+                                        <select
+                                            aria-label="OpenWeather tile overlay"
+                                            value={weatherOverlay}
+                                            onChange={(e) => setWeatherOverlay(e.target.value as WeatherTileOverlay)}
+                                            className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-gray-800 dark:text-gray-200"
+                                        >
+                                            <option value="none">Weather Tiles: Off</option>
+                                            <option value="wind_new">Wind Overlay (API key)</option>
+                                            <option value="clouds_new">Clouds Overlay (API key)</option>
+                                            <option value="precipitation_new">Precipitation (API key)</option>
+                                            <option value="pressure_new">Pressure (API key)</option>
+                                        </select>
+
+                                        {location && (
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setFocusTarget({
+                                                        lat: location.latitude,
+                                                        lon: location.longitude,
+                                                        zoom: 7,
+                                                        nonce: Date.now(),
+                                                    })
+                                                }
+                                                className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-500 inline-flex items-center gap-1"
+                                            >
+                                                <Navigation className="w-3 h-3" />
+                                                <span>Fly to Me</span>
+                                            </button>
+                                        )}
+                                    </div>
                                 </div>
 
-                                <div className="relative rounded-2xl overflow-hidden border border-black/10 dark:border-white/10 bg-sky-50/90 dark:bg-slate-950">
-                                    <svg
-                                        viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
-                                        className="w-full h-auto block"
-                                        role="img"
-                                        aria-label="Tropical Cyclone GeoJSON Map"
-                                    >
-                                        {/* Graticule grid */}
-                                        {[-120, -60, 0, 60, 120].map((lon) => {
-                                            if (lon < activeViewport.minLon || lon > activeViewport.maxLon) return null;
-                                            const [x] = projectCoord([lon, 0], activeViewport);
-                                            return (
-                                                <line
-                                                    key={`lon-${lon}`}
-                                                    x1={x}
-                                                    y1={0}
-                                                    x2={x}
-                                                    y2={SVG_HEIGHT}
-                                                    stroke="currentColor"
-                                                    className="text-slate-300/60 dark:text-slate-800"
-                                                    strokeWidth={0.7}
-                                                    strokeDasharray="3 3"
-                                                />
-                                            );
-                                        })}
-                                        {[-30, 0, 30].map((lat) => {
-                                            if (lat < activeViewport.minLat || lat > activeViewport.maxLat) return null;
-                                            const [, y] = projectCoord([0, lat], activeViewport);
-                                            return (
-                                                <line
-                                                    key={`lat-${lat}`}
-                                                    x1={0}
-                                                    y1={y}
-                                                    x2={SVG_WIDTH}
-                                                    y2={y}
-                                                    stroke="currentColor"
-                                                    className={
-                                                        lat === 0
-                                                            ? "text-cyan-500/40 dark:text-cyan-700/60"
-                                                            : "text-slate-300/60 dark:text-slate-800"
-                                                    }
-                                                    strokeWidth={lat === 0 ? 1 : 0.7}
-                                                    strokeDasharray={lat === 0 ? undefined : "3 3"}
-                                                />
-                                            );
-                                        })}
-
-                                        {/* Continents */}
-                                        {CONTINENT_POLYGONS.map((poly, idx) => (
-                                            <path
-                                                key={`land-${idx}`}
-                                                d={ringToSvgPath(poly, activeViewport)}
-                                                className="fill-slate-200/90 stroke-slate-300 dark:fill-slate-800/90 dark:stroke-slate-700"
-                                                strokeWidth={1}
-                                            />
-                                        ))}
-
-                                        {/* Basin Watermarks */}
-                                        {(
-                                            [
-                                                { code: "AL", coord: [-55, 22] as [number, number] },
-                                                { code: "EP", coord: [-118, 16] as [number, number] },
-                                                { code: "CP", coord: [-155, 16] as [number, number] },
-                                                { code: "WP", coord: [142, 18] as [number, number] },
-                                                { code: "IO", coord: [76, 12] as [number, number] },
-                                                { code: "SH", coord: [95, -20] as [number, number] },
-                                            ] as const
-                                        ).map(({ code, coord }) => {
-                                            if (
-                                                coord[0] < activeViewport.minLon ||
-                                                coord[0] > activeViewport.maxLon ||
-                                                coord[1] < activeViewport.minLat ||
-                                                coord[1] > activeViewport.maxLat
-                                            ) {
-                                                return null;
-                                            }
-                                            const [x, y] = projectCoord(coord, activeViewport);
-                                            return (
-                                                <text
-                                                    key={code}
-                                                    x={x}
-                                                    y={y}
-                                                    textAnchor="middle"
-                                                    fontSize={12}
-                                                    fontWeight={700}
-                                                    className="fill-slate-400/40 dark:fill-slate-600/40 select-none pointer-events-none"
-                                                >
-                                                    {code}
-                                                </text>
-                                            );
-                                        })}
-
-                                        {/* GeoJSON Storm Layers (Bottom-Up Order) */}
-                                        {orderedFeaturesForMap.map((feature, idx) => renderMapFeature(feature, idx))}
-
-                                        {/* User Tracked Location Marker */}
-                                        {location &&
-                                            location.longitude >= activeViewport.minLon &&
-                                            location.longitude <= activeViewport.maxLon &&
-                                            location.latitude >= activeViewport.minLat &&
-                                            location.latitude <= activeViewport.maxLat &&
-                                            (() => {
-                                                const [ux, uy] = projectCoord(
-                                                    [location.longitude, location.latitude],
-                                                    activeViewport
-                                                );
-                                                return (
-                                                    <g aria-label="Your tracked location">
-                                                        <circle cx={ux} cy={uy} r={11} fill="#10b981" fillOpacity={0.22} />
-                                                        <circle
-                                                            cx={ux}
-                                                            cy={uy}
-                                                            r={5}
-                                                            fill="#10b981"
-                                                            stroke="#ffffff"
-                                                            strokeWidth={2}
-                                                        />
-                                                        <text
-                                                            x={ux + 8}
-                                                            y={uy + 4}
-                                                            fontSize={10}
-                                                            fontWeight={800}
-                                                            className="fill-emerald-700 dark:fill-emerald-300 select-none pointer-events-none"
-                                                        >
-                                                            You
-                                                        </text>
-                                                    </g>
-                                                );
-                                            })()}
-                                    </svg>
-                                </div>
+                                <DynamicStormLeafletMap
+                                    features={orderedFeaturesForMap}
+                                    selectedStormId={selectedStorm?.stormId ?? null}
+                                    onSelectStorm={handleSelectStorm}
+                                    weatherUnit={weatherUnit}
+                                    location={location}
+                                    viewportPresetId={viewportId}
+                                    focusTarget={focusTarget}
+                                    basemapStyle={basemapStyle}
+                                    weatherOverlay={weatherOverlay}
+                                    apiKeyInput={apiKeyInput}
+                                    isDark={isDark}
+                                />
 
                                 {/* Layer Toggles */}
                                 <div className="space-y-2">
@@ -1097,7 +818,7 @@ export const StormTrackerDashboard = () => {
                                                 <button
                                                     key={storm.stormId}
                                                     type="button"
-                                                    onClick={() => setSelectedStormId(storm.stormId)}
+                                                    onClick={() => handleSelectStorm(storm.stormId)}
                                                     className={`w-full text-left p-3.5 rounded-2xl border transition-all ${
                                                         isSelected
                                                             ? "bg-primary-start/10 border-primary-start shadow-sm"

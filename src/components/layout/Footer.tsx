@@ -27,6 +27,12 @@ export const Footer = () => {
                     <Link href="/#contact" className="hover:text-primary-start transition-colors">
                         Contact
                     </Link>
+                    <Link href="/careers" className="hover:text-primary-start transition-colors font-semibold text-primary-start dark:text-accent">
+                        Careers
+                    </Link>
+                    <Link href="/admin/recruitment" className="hover:text-primary-start transition-colors">
+                        Recruitment Admin
+                    </Link>
                     <Link href="/weather" className="hover:text-primary-start transition-colors">
                         Storm Tracker
                     </Link>

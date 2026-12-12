@@ -46,3 +46,5 @@ next-env.d.ts
 .firebase/
 deploy.log
 projects.json
+/.data/
+/storage/

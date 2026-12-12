@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
     BookOpen,
+    Briefcase,
     ChevronDown,
     CloudLightning,
     Heart,
@@ -37,6 +38,7 @@ const sectionLinks = [
 
 const extraPages = [
     { name: "Home", path: "/", icon: Home },
+    { name: "Careers", path: "/careers", icon: Briefcase },
     { name: "AI Assistant", path: "/ai", icon: Sparkles },
     { name: "Storm Tracker", path: "/weather", icon: CloudLightning },
     { name: "Blog", path: "/blog", icon: BookOpen },
@@ -144,13 +146,13 @@ export const Navbar = () => {
                     animate={{ y: 0, opacity: 1 }}
                     transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                     aria-label="Primary Navigation"
-                    className="pointer-events-auto flex items-center justify-between gap-4 w-full max-w-5xl px-4 lg:px-5 py-2.5 rounded-full bg-white/85 dark:bg-slate-950/80 backdrop-blur-xl border border-black/10 dark:border-white/10 shadow-lg shadow-black/5 dark:shadow-black/40"
+                    className="pointer-events-auto flex items-center justify-between gap-4 w-full max-w-5xl px-4 lg:px-5 py-2.5 rounded-full bg-white/88 dark:bg-slate-950/82 backdrop-blur-xl border border-indigo-500/15 dark:border-white/15 shadow-xl shadow-indigo-500/10 dark:shadow-black/50"
                 >
                     <Link
                         href="/"
                         className="flex items-center gap-2.5 shrink-0 group"
                     >
-                        <span className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-purple-600 text-white text-xs font-extrabold flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                        <span className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 text-white text-xs font-extrabold flex items-center justify-center shadow-md shadow-indigo-500/30 group-hover:scale-110 group-hover:rotate-3 transition-transform">
                             RK
                         </span>
                         <span className="text-sm lg:text-base font-bold tracking-tight text-gradient whitespace-nowrap">
@@ -177,7 +179,7 @@ export const Navbar = () => {
                                         <motion.span
                                             layoutId="activeNavSection"
                                             transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                                            className="absolute inset-0 rounded-full bg-gradient-to-r from-primary-start to-primary-end shadow-sm -z-0"
+                                            className="absolute inset-0 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 shadow-md shadow-indigo-500/30 -z-0"
                                         />
                                     )}
                                 </li>
